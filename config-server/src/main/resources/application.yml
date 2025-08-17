@@ -1,0 +1,131 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  spring:
+    config:
+      activate:
+        on-profile: native
+  # Configuración del servidor de configuración
+  cloud:
+    config:
+      server:
+        # Configuración para usar sistema de archivos local (desarrollo)
+        native:
+          search-locations: file://D:/Sergio/Facultad/Desarrollo SpringBoot/com.microservices.app.online.store/config-server/src/main/resources/config-repo/
+
+        # Configuración para Git (comentada - para producción)
+        # git:
+        #   uri: https://github.com/tu-usuario/config-repo
+        #   search-paths: '{application}'
+        #   username: ${GIT_USERNAME:}
+        #   password: ${GIT_PASSWORD:}
+        #   default-label: main
+        #   clone-on-start: true
+
+        # Configuración de encriptación (opcional)
+        #encrypt:
+         # enabled: false
+
+        # Configuraciones por defecto
+        #default-application-name: application
+        #default-profile: native
+
+        # Health check para verificar repositorio
+       # health:
+        #  repositories:
+         #   enabled: false
+
+# Eureka Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    hostname: localhost
+    instance-id: ${spring.application.name}:${server.port}
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,refresh,env,configprops
+  endpoint:
+    health:
+      show-details: always
+    refresh:
+      enabled: true
+
+# Información del servicio
+info:
+  app:
+    name: "@project.name@"
+    description: "@project.description@"
+    version: "@project.version@"
+  config:
+    source: "File System (Native)"
+    location: "classpath:/config-repo/"
+
+# Configuración de logging
+logging:
+  level:
+    org.springframework.cloud.config: DEBUG
+    com.ecommerce.configserver: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%logger{36}] - %msg%n"
+
+# Desactivar security por defecto (desarrollo)
+spring.security.user:
+  name: configuser
+  password: config123
+  roles: USER
+
+---
+# Perfil para producción con Git
+spring:
+  config:
+    activate:
+      on-profile: native
+
+ # cloud:
+  #  config:
+   #   server:
+    #    git:
+     #     uri: ${CONFIG_GIT_URI:https://github.com/gordillosd78/ecommerce-config}
+      #    search-paths: '{application}'
+       #   username: ${CONFIG_GIT_USERNAME:}
+       #   password: ${CONFIG_GIT_PASSWORD:}
+        #  default-label: main
+         # clone-on-start: true
+          #force-pull: true
+
+        # Encriptación habilitada en producción
+       # encrypt:
+        #  enabled: false
+         # key: ${CONFIG_ENCRYPT_KEY:myencryptkey}
+
+eureka:
+  instance:
+    hostname: ${CONFIG_SERVER_HOSTNAME:localhost}
+
+logging:
+  level:
+    root: INFO
+    org.springframework.cloud.config: INFO
+
+---
+# Perfil para desarrollo con archivos locales
+spring:
+  config:
+    activate:
+      on-profile: native
+info:
+  config:
+    source: "Local File System"
+    location: "classpath:/config-repo/"
